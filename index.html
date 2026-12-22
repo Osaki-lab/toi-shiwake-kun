@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>問いのしわけくん</title>
+<meta name="description" content="問いを入れて3つの質問に答えると、調べれば終わる問いか、試して確かめる問いかに仕分けられるアプリ">
+<style>
+:root{--bg:#dcebe8;--ink:#22383a;--soft:#4d6668;--paper:#fff;--post:#d8412f;--postd:#a92c1e;
+--shi:#2f6fb5;--shib:#e3eefa;--sod:#8a6400;--sodb:#fff1c9;--tam:#1f7d4d;--tamb:#dcf3e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",system-ui,sans-serif}
+main{max-width:660px;margin:0 auto;padding:18px 16px 28px}
+header{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+header svg{width:84px;flex:none}
+h1{margin:0;font-size:1.65rem;line-height:1.3}
+h2{margin:0 0 6px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 8px}
+.lead{margin:2px 0 0;font-size:.95rem;color:var(--soft);text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--shi);outline-offset:2px}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.box{border-radius:12px;padding:8px 6px;text-align:center;color:#fff;font-weight:bold;font-size:.95rem}
+.box::before{content:"";display:block;height:7px;border-radius:9px;background:rgba(0,0,0,.45);margin:0 12px 6px}
+.box small{display:block;font-size:.8rem;font-weight:normal}
+.box.shi{background:var(--shi)}.box.sod{background:var(--sod)}.box.tam{background:var(--tam)}
+.box.hit{animation:hit .5s .35s}
+@keyframes hit{40%{transform:translateY(6px) scale(1.05)}}
+.letter{background:var(--paper);border-radius:14px;padding:18px 16px;position:relative;overflow:hidden}
+.letter::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(115deg,var(--post) 0 18px,#fff 18px 28px,var(--shi) 28px 46px,#fff 46px 56px)}
+label{display:block;font-weight:bold;margin:10px 0 4px}
+textarea,input{width:100%;font:inherit;font-size:1rem;color:inherit;background:#f6faf9;border:2px solid #9db5b3;border-radius:10px;padding:10px}
+textarea{min-height:76px;resize:vertical}
+.go{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--post);color:#fff;font-weight:bold;font-size:1.1rem;padding:12px;box-shadow:0 4px 0 var(--postd)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--postd)}
+.err{color:var(--postd);font-weight:bold;min-height:1.6em;margin:4px 0 0;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#eef5f4;border:1px solid #9db5b3;border-radius:22px;padding:6px 14px;font-size:.92rem;text-align:left}
+.toi{background:#f1f6f5;border-radius:10px;padding:8px 12px;font-weight:bold;margin-bottom:12px;overflow-wrap:anywhere}
+.step{font-size:.9rem;color:var(--soft);font-weight:bold}
+.ex{color:var(--soft);font-size:.93rem}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ans button{border:2px solid var(--ink);background:#fff;border-radius:12px;font-weight:bold;padding:12px 4px}
+.ans button:hover{background:#eef5f4}
+.link{background:none;border:0;text-decoration:underline;color:var(--soft);padding:8px 0;margin-top:4px}
+.res{border-radius:12px;padding:14px;margin-bottom:14px;animation:drop .45s ease-out}
+@keyframes drop{from{transform:translateY(-26px);opacity:0}}
+.res.shi{background:var(--shib)}.res.sod{background:var(--sodb)}.res.tam{background:var(--tamb)}
+.res.shi h2{color:#23568e}.res.sod h2{color:#6b4e00}.res.tam h2{color:#176039}
+.res p:last-child{margin:0}
+ul{padding-left:1.3em;margin:4px 0 12px}
+li{margin-bottom:4px}
+.new{border:2px dashed #9db5b3;border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:bold;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1 1 150px;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px;font-weight:bold}
+section.log{margin-top:22px}
+.item{background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;gap:10px;align-items:center}
+.item span{flex:1;overflow-wrap:anywhere}
+.tag{font-size:.82rem;font-weight:bold;color:#fff;border-radius:6px;padding:2px 8px;flex:none}
+.tag.shi{background:var(--shi)}.tag.sod{background:var(--sod)}.tag.tam{background:var(--tam)}
+.prev{display:block;font-size:.85rem;color:var(--soft);font-weight:normal}
+.item button{border:0;background:none;min-width:44px;color:var(--soft)}
+details{margin-top:20px;background:rgba(255,255,255,.55);border-radius:10px;padding:4px 14px}
+summary{cursor:pointer;font-weight:bold;padding:8px 0}
+footer{text-align:center;font-size:.85rem;color:var(--soft);margin-top:24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.deep{display:grid;gap:8px;margin:8px 0 18px}
+.deep button{text-align:left;background:#eef5f4;border:1px solid #9db5b3;border-radius:12px;padding:10px 12px;font-weight:bold;overflow-wrap:anywhere}
+.deep button:hover{border-color:var(--ink)}
+.deep small{display:block;font-size:.82rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 84 104" aria-hidden="true">
+<rect x="32" y="82" width="20" height="20" fill="#7e2217"/><rect x="22" y="97" width="40" height="7" rx="3" fill="#22383a"/>
+<path d="M8 38a34 30 0 0 1 68 0v46H8z" fill="#d8412f"/><rect x="4" y="35" width="76" height="7" rx="3.5" fill="#a92c1e"/>
+<rect x="20" y="22" width="44" height="7" rx="3.5" fill="#22383a"/>
+<circle cx="29" cy="55" r="4.5" fill="#22383a"/><circle cx="55" cy="55" r="4.5" fill="#22383a"/>
+<path d="M35 63q7 7 14 0" fill="none" stroke="#22383a" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="20" cy="64" r="5" fill="#f08a78"/><circle cx="64" cy="64" r="5" fill="#f08a78"/>
+<g transform="rotate(-10 60 14)"><rect x="42" y="4" width="32" height="21" rx="2" fill="#fff" stroke="#22383a" stroke-width="2"/><text x="58" y="20" font-size="15" font-weight="bold" text-anchor="middle" fill="#22383a">？</text></g>
+</svg>
+<div><h1>問いのしわけくん</h1><p class="lead">その問い、調べたら終わる？ 試して確かめられる？ 3つの質問でしわけるよ。</p></div>
+</header>
+<div class="boxes" id="boxes"></div>
+<div class="letter" id="app" aria-live="polite"></div>
+<section class="log" id="log"></section>
+<details><summary>先生・おうちの方へ</summary>
+<p>しわけは目安です。決めているのはアプリではなく、3つの質問への本人の答えです。</p>
+<p>「調べる問い」は悪い問いではなく、研究の入口です。答えを教える代わりに「何をくらべたら分かりそう？」「どうやって測る？」と聞いてみてください。</p>
+<p>実験は安全に。火・薬品・刃物を使うときや、人にアンケートを取るときは、大人といっしょに計画してください。</p>
+<p>AIは使っていません。入力した問いは、この端末の中だけに残ります。</p></details>
+<footer>© 2026 理科室にいるけど</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="toiShiwake";
+const BOX={
+ shi:{n:"しらべる箱",s:"調べれば分かる",h:"調べれば答えが見つかりそうな問い",p:"研究の入口にぴったり。まず調べて、「本当かな？」「自分のまわりではどうだろう？」と思ったところが、次の問いになるよ。"},
+ sod:{n:"そだてる箱",s:"あと一歩",h:"あと一歩で、試せる問い",p:"いい種を見つけたね。足りないところを足すと、自分で確かめられる問いに育つよ。"},
+ tam:{n:"ためす箱",s:"自分で確かめる",h:"試して確かめる問い",p:"くらべるものと、測るものがそろっているね。予想を書いて、小さく1回やってみよう。"}};
+const QS=[
+ {q:"本やネットで調べたり、くわしい人に聞いたりすれば、答えが見つかりそう？",e:"例：「日本一高い山は？」は、はい。「うちの庭でいちばん寒い場所は？」は、いいえ。"},
+ {q:"自分で変えたり、くらべたりできるものがある？",e:"例：水の量を変える、朝と夜をくらべる、1年生と6年生をくらべる"},
+ {q:"結果を、数や記録で残せそう？",e:"例：長さや時間を測る、数を数える、写真で見くらべる、人数を調べる"}];
+const SAMPLE=["氷はなぜとけるの？","シャボン玉を長くもたせるには？","日本でいちばん長い川は？","ねこはどんな音に反応する？","学校のろうかを走る人をへらすには？"];
+let st={view:"in",toi:"",a:[],prev:"",f:{}};
+let log=[];try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))log=v.filter(x=>x&&BOX[x.b])}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+
+// 変える・測るがそろえば「ためす」。そろわず、調べて分かるなら「しらべる」。残りは「そだてる」
+function judge(a){return a[1]==="y"&&a[2]==="y"?"tam":a[0]==="y"?"shi":"sod"}
+function hints(t,a){
+ const h=[];
+ if(/なぜ|なんで|どうして|理由/.test(t))h.push("「なぜ」は答えが大きくなりやすい言葉。「何を変えると」「どんなときに」に言いかえてみよう。");
+ else if(/べき|よいか|いいか|正しい/.test(t))h.push("意見が分かれる問いだね。「だれに聞くと、答えはどうちがう？」と、くらべる問いにできるよ。");
+ else if(/には[？?]?$|どうしたら|どうすれば|方法/.test(t))h.push("方法をさがす問いだね。やり方を2つ以上ならべて、「どちらがどれくらい」とくらべてみよう。");
+ else if(/いちばん|一番|何|なに|いつ|どこ|だれ|誰|いくつ|とは/.test(t))h.push("まず答えを調べて、「では、自分のまわりではどうだろう？」と続けてみよう。");
+ else if(/か[？?]?$|の[？?]?$/.test(t))h.push("「はい・いいえ」で終わりそうなら、「どれくらい」を足してみよう。");
+ if(a[1]!=="y")h.push("くらべるものをさがそう。量・長さ・温度・時間・場所・人のうち、変えられそうなのはどれ？");
+ if(a[2]!=="y")h.push("「きれい」「元気」のような言葉は、数えられる形にしよう。長さ、秒数、人数、5段階の点数、どれで表せる？");
+ if(a[0]==="y"&&judge(a)==="tam")h.push("調べた答えを「予想」にして、自分の条件でも同じになるか確かめると、りっぱな研究になるよ。");
+ if(judge(a)==="tam")h.push("1回で決めずに、同じことを3回以上くり返そう。");
+ return h;
+}
+// 「もっと深めるなら」：問いの言葉の形に合わせて、次の問いの候補を出す
+function deepen(t){
+ const b=t.match(/^(.+)を変えると、(.+)はどう変わる[？?]$/);
+ if(b)return[["範囲を広げる",`${b[1]}をもっと大きく変えても、${b[2]}は同じように変わり続ける？`],["ほかの原因",`${b[1]}のほかに、${b[2]}を変えるものは何？`],["きまりを見つける",`${b[1]}と${b[2]}をグラフにすると、どんな形になる？`]];
+ const m=t.match(/^(.+?)は(?=なぜ|なんで|どう|どん|どれ|何|なに|いつ|どこ|だれ|誰|いくつ|[、？?]|$)/)||t.match(/^(?:なぜ|どうして|なんで)?、?(.+?)[をが]/),T=m?m[1]:"それ";
+ if(/べき|よいか|いいか|正しい/.test(t))return[["人でくらべる","年れいや立場がちがうと、答えはどう変わる？"],["理由をくらべる","賛成の人と反対の人は、それぞれ何を大事にしている？"],["前と後",`くわしく知る前と後で、みんなの意見はどれくらい変わる？`]];
+ const ga=t.replace(/[？?。]+$/,"").replace(/^(.{2,}?|[一-龠々])は、?/,"$1が");
+ if(/なぜ|なんで|どうして/.test(t)){const E="「"+ga.replace(/なぜ|なんで|どうして/,"").replace(/^、/,"").replace(/(んですか|のですか|のだろうか|んだろう|のだろう|のか|の|か)$/,"")+"」";
+  return[["原因をしぼる",`${E}は、何を変えるといちばん大きく変わる？`],["程度を聞く",`${E}は、条件によってどれくらいちがう？`],["例外をさがす",`${E}が起こらないのは、どんなとき？`]]}
+ if(/には[？?]?$|どうしたら|どうすれば|方法/.test(t))return[["やり方をくらべる","2つのやり方をくらべると、どちらがどれくらい効く？"],["組み合わせる","効いたやり方を2つ合わせると、もっとよくなる？"],["いつでも効くか","そのやり方は、場所や時間が変わっても同じように効く？"]];
+ if(/いちばん|一番|何|なに|いつ|どこ|だれ|誰|いくつ|とは/.test(t))return[["時間でくらべる",`${T}は、むかしと今で同じ？ ちがうなら何が変わった？`],["ほかとくらべる",`${T}は、ほかのものと何がどれくらいちがう？`],["身近でたしかめる",`${T}について、自分の町で調べても同じことが言える？`]];
+ const K="「"+ga.replace(/(のですか|んですか|のか|の|か)$/,"")+"か」";
+ return[["条件を変える",`${K}は、何を変えるといちばん大きく変わる？`],["場所や時間でくらべる",`${K}は、場所や時間がちがうとどう変わる？`],["例外をさがす",`${K}が、いつもとちがう結果になるのはどんなとき？`]];
+}
+const build=f=>f.c&&f.m?`${f.c}を変えると、${f.m}はどう変わる？`:"";
+function boxes(hit){$("boxes").innerHTML=Object.entries(BOX).map(([k,b])=>`<div class="box ${k}${hit===k?" hit":""}">${b.n}<small>${b.s}</small><small>${log.filter(x=>x.b===k).length}通</small></div>`).join("")}
+function draw(){
+ const el=$("app");
+ if(st.view==="in"){
+  el.innerHTML=`${st.prev?`<span class="prev">まえの問い：${esc(st.prev)}</span>`:""}<label for="toi" style="margin-top:4px">${st.prev?"自分の言葉に書きかえよう":"気になっている問いを書こう"}</label><textarea id="toi" maxlength="160" placeholder="例：氷はなぜとけるの？">${esc(st.toi)}</textarea><p class="err" id="err" role="alert"></p><button class="go" id="go" style="margin-top:2px">しわけをはじめる</button><label style="margin-top:20px">思いつかないときは、ここから試そう</label><div class="chips">${SAMPLE.map(s=>`<button>${s}</button>`).join("")}</div>`;
+  const start=()=>{const v=$("toi").value.trim().replace(/\s+/g," ");if(!v){$("err").textContent="問いを書いてから押してね。";$("toi").focus();return}
+   if(st.prev===v)st.prev="";st.toi=v;st.a=[];st.f={};st.view="q";draw()};
+  $("go").onclick=start;
+  el.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("toi").value=b.textContent;$("err").textContent="";$("toi").focus()});
+ }else if(st.view==="q"){
+  const i=st.a.length,q=QS[i];
+  el.innerHTML=`<div class="toi">${esc(st.toi)}</div><div class="step">質問 ${i+1} / 3</div><h2>${q.q}</h2><p class="ex">${q.e}</p><div class="ans"><button data-a="y">はい</button><button data-a="n">いいえ</button><button data-a="u">まだ<wbr>分からない</button></div><button class="link" id="back">ひとつもどる</button>`;
+  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{st.a.push(b.dataset.a);if(st.a.length===3)finish();else draw()});
+  $("back").onclick=()=>{if(i)st.a.pop();else st.view="in";draw()};
+ }else{
+  const k=judge(st.a),b=BOX[k],tam=k==="tam";
+  el.innerHTML=`<div class="toi">${st.prev?`<span class="prev">まえの問い：${esc(st.prev)}</span>`:""}${esc(st.toi)}</div><div class="res ${k}"><h2>${b.n}へ：${b.h}</h2><p>${b.p}</p></div>
+  <h2>${tam?"はじめる前のヒント":"言いかえのヒント"}</h2><ul>${hints(st.toi,st.a).map(h=>`<li>${h}</li>`).join("")}</ul>
+  <h2>もっと深めるなら</h2><p class="ex">気になるものを押すと、自分の言葉に書きかえられるよ。</p><div class="deep">${deepen(st.toi).map(([l,q])=>`<button data-q="${esc(q)}"><small>${l}</small>${esc(q)}</button>`).join("")}</div>
+  <h2>${tam?"計画にまとめよう":"問いを組み立て直そう"}</h2>
+  <label for="fc">変える・くらべるもの</label><input id="fc" maxlength="40" placeholder="例：部屋の温度" value="${esc(st.f.c||"")}">
+  <label for="fm">測るもの</label><input id="fm" maxlength="40" placeholder="例：氷がとけるまでの時間" value="${esc(st.f.m||"")}">
+  <label for="fs">同じにするもの</label><input id="fs" maxlength="60" placeholder="例：氷の大きさ・皿" value="${esc(st.f.s||"")}">
+  <div class="new" id="new"></div>
+  <button class="go" id="re">この問いで、もう一度しわける</button>
+  <div class="row"><button id="cp">コピーする</button><button id="nx">別の問いを入れる</button></div>`;
+  const upd=()=>{st.f={c:$("fc").value.trim(),m:$("fm").value.trim(),s:$("fs").value.trim()};const n=build(st.f);
+   $("new").textContent=n||"上の2つ（変える・測る）を書くと、ここに新しい問いが出るよ。";$("re").hidden=!n||n===st.toi};
+  ["fc","fm","fs"].forEach(i=>$(i).oninput=upd);upd();
+  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{st={view:"in",toi:b.dataset.q,prev:st.toi,a:[],f:{}};draw();top_()});
+  $("re").onclick=()=>{st={view:"q",toi:build(st.f),prev:st.toi,a:[],f:st.f};draw();top_()};
+  $("nx").onclick=()=>{st={view:"in",toi:"",a:[],prev:"",f:{}};draw();top_()};
+  $("cp").onclick=()=>{const n=build(st.f),L=[];if(st.prev)L.push("まえの問い："+st.prev);L.push("問い："+st.toi,"しわけ："+b.n+"（"+b.h+"）");
+   if(n&&n!==st.toi)L.push("新しい問い："+n);L.push("変える・くらべる："+st.f.c,"同じにする："+st.f.s,"測る："+st.f.m,"予想：");
+   const ng=()=>toast("コピーできませんでした");navigator.clipboard?navigator.clipboard.writeText(L.join("\n")).then(()=>toast("コピーしたよ"),ng):ng()};
+ }
+}
+const top_=()=>$("boxes").scrollIntoView({block:"start"});
+function finish(){const k=judge(st.a);log=log.filter(x=>x.t!==st.toi);log.unshift({t:st.toi,b:k,p:st.prev});log=log.slice(0,30);store();st.view="r";draw();boxes(k);list();top_()}
+function list(){
+ $("log").innerHTML=log.length?`<h2>これまでの問い</h2>${log.map((x,i)=>`<div class="item"><b class="tag ${x.b}">${BOX[x.b].n.slice(0,-1)}</b><span>${esc(x.t)}${x.p?`<span class="prev">まえの問い：${esc(x.p)}</span>`:""}</span><button data-i="${i}" aria-label="「${esc(x.t)}」を消す">消す</button></div>`).join("")}`:"";
+ $("log").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{log.splice(+b.dataset.i,1);store();list();boxes()});
+}
+let tm;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tm);tm=setTimeout(()=>$("toast").classList.remove("on"),1600)}
+draw();boxes();list();
+</script>
+</body>
+</html>
